@@ -1,9 +1,23 @@
-import Image from "next/image";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import Intro from "@/components/Intro";
+import Mart from "@/components/Mart";
+import Footer from "@/components/Footer";
+import ProductModal from "@/components/ProductModal";
+import CartDrawer from "@/components/CartDrawer";
 
-export default function Home() {
+export default function Page() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <h1 className="text-white">Empty</h1>
-    </div>
+    <>
+      <Header />
+      <main>
+        <Hero />
+        <Intro />
+        <Mart />
+      </main>
+      <Footer />
+      <ProductModal />
+      <CartDrawer />
+    </>
   );
 }
