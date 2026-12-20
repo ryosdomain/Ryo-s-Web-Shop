@@ -45,6 +45,21 @@ function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
       onPointerUp={end}
       onPointerCancel={end}
     >
+      <div className="pointer-events-none hidden md:block">
+        {[
+          ["W", "top-1.5 left-1/2 -translate-x-1/2"],
+          ["S", "bottom-1.5 left-1/2 -translate-x-1/2"],
+          ["A", "left-2 top-1/2 -translate-y-1/2"],
+          ["D", "right-2 top-1/2 -translate-y-1/2"],
+        ].map(([k, pos]) => (
+          <span
+            key={k}
+            className={`absolute text-[11px] font-extrabold text-ink/60 ${pos}`}
+          >
+            {k}
+          </span>
+        ))}
+      </div>
       <div
         className="pointer-events-none absolute top-1/2 left-1/2 h-[48px] w-[48px] rounded-full bg-white shadow-[0_6px_18px_rgba(124,92,255,.45)]"
         style={{
@@ -127,35 +142,37 @@ export default function Mart() {
   );
 
   return (
-    <section
-      id="shop"
-      className="mx-auto px-(--g) pt-[70px] pb-[60px]"
-      style={{ maxWidth: "calc(var(--w) + 2*var(--g))" }}
-    >
-      <h2 className="mb-2 text-[clamp(30px,4vw,52px)] font-extrabold tracking-tight">
-        Walk through the <span className="grad">Mart</span>
-      </h2>
-      <p className="text-mute mb-6 max-w-[60ch] leading-relaxed">
-        One bright room, {plan.shown.length} framed picks. Walk up to anything
-        that catches your eye and click its frame for the full details.
-      </p>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="glass flex w-max max-w-full items-center gap-2.5 rounded-full px-4.5 py-2.5 text-[13px] font-semibold">
-          🔅 Brightness {slider("w-[150px] max-w-[40vw] cursor-pointer")} 🔆{" "}
-          <b className="min-w-[44px]">{bright}%</b>
-        </label>
-        <Link
-          href={SITE.shopUrl}
-          className={`btn btn-sm ${plan.overflow ? "" : "btn-o"}`}
-        >
-          Browse all {products.length} products →
-        </Link>
+    <section id="shop" className="pt-[70px] pb-[60px]">
+      <div
+        className="mx-auto px-(--g)"
+        style={{ maxWidth: "calc(var(--w) + 2*var(--g))" }}
+      >
+        {/* h2, p, and the brightness + Browse all controls, unchanged */}
+        <h2 className="mb-2 text-[clamp(30px,4vw,52px)] font-extrabold tracking-tight">
+          Walk through the <span className="grad">Mart</span>
+        </h2>
+        <p className="text-mute mb-6 max-w-[60ch] leading-relaxed">
+          Browse {plan.shown.length} products in 3D. Walk the aisles, click any
+          frame to see the details, and add it to your cart.
+        </p>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <label className="glass flex w-max max-w-full items-center gap-2.5 rounded-full px-4.5 py-2.5 text-[13px] font-semibold">
+            🔅 Brightness {slider("w-[150px] max-w-[40vw] cursor-pointer")} 🔆{" "}
+            <b className="min-w-[44px]">{bright}%</b>
+          </label>
+          <Link
+            href={SITE.shopUrl}
+            className={`btn btn-sm ${plan.overflow ? "" : "btn-o"}`}
+          >
+            Browse all {products.length} products →
+          </Link>
+        </div>
       </div>
 
       <div
         onContextMenu={(e) => e.preventDefault()}
         ref={room}
-        className={`relative h-[min(78vh,720px)] min-h-[480px] overflow-hidden rounded-[34px] border border-white/80 shadow-[0_20px_60px_rgba(124,92,255,.25)] ${active ? "nosel" : ""}`}
+        className={`relative h-[90dvh] min-h-[480px] w-full overflow-hidden ${active ? "nosel" : ""}`}
       >
         <canvas
           ref={canvas}
@@ -165,7 +182,7 @@ export default function Mart() {
         {active && (
           <div className="pointer-events-none absolute top-3.5 right-3.5 left-3.5 flex flex-wrap items-start justify-between gap-2.5 text-[13px] [&>*]:pointer-events-auto">
             <span className="glass rounded-full px-4 py-2.5">
-              W A S D or arrows to walk · drag to look · click a frame
+              drag to look · click a frame to buy
             </span>
             {/* <label className="glass flex items-center gap-2 rounded-full px-4 py-2.5">
               🔅 {slider("w-[110px] cursor-pointer")}
@@ -180,7 +197,7 @@ export default function Mart() {
           </div>
         )}
         {active && (
-          <div className="absolute right-4 bottom-4">
+          <div className="absolute left-4 bottom-4">
             <Joystick onMove={(x, y) => api.current?.setStick(x, y)} />
           </div>
         )}
@@ -236,15 +253,21 @@ export default function Mart() {
       </div>
 
       {plan.overflow && (
-        <div className="glass mt-5 flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <p className="text-mute text-sm">
-            The mart has room for {plan.capacity} products.{" "}
-            <b className="text-ink">{plan.hidden} more</b> are waiting in the
-            full shop.
-          </p>
-          <Link href={SITE.shopUrl} className="btn btn-g btn-sm">
-            Browse the full shop →
-          </Link>
+        <div
+          className="mx-auto mt-5 px-(--g)"
+          style={{ maxWidth: "calc(var(--w) + 2*var(--g))" }}
+        >
+          <div className="glass flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+            {/* same content as before */}
+            <p className="text-mute text-sm">
+              The mart has room for {plan.capacity} products.{" "}
+              <b className="text-ink">{plan.hidden} more</b> are waiting in the
+              full shop.
+            </p>
+            <Link href={SITE.shopUrl} className="btn btn-g btn-sm">
+              Browse the full shop →
+            </Link>
+          </div>
         </div>
       )}
     </section>

@@ -1,23 +1,38 @@
+import Link from "next/link";
+import { SITE } from "@/config/site";
 import { products } from "@/data/products";
-import SpinButton from "./SpinButton";
 
 export default function Intro() {
   return (
-    <section id="intro" className="mx-auto px-(--g) py-8" style={{ maxWidth: "calc(var(--w) + 2*var(--g))" }}>
-      <div className="glass p-[clamp(28px,6vw,64px)] text-center">
-        <span className="glass inline-block rounded-full px-3.5 py-1.5 text-[13px] font-semibold">Winter drop is live</span>
-        <h1 className="my-4 text-[clamp(40px,6vw,78px)] leading-[1.02] font-extrabold tracking-tight">
-          Shop the future,<br /><span className="grad">step inside it.</span>
+    <section id="intro" className="mx-auto flex min-h-dvh items-center px-(--g) py-10" style={{ maxWidth: "calc(var(--w) + 2*var(--g))" }}>
+  <div className="glass w-full p-[clamp(24px,5vw,56px)]">
+        <h1 className="mb-8 text-[clamp(34px,5vw,60px)] leading-[1.05] font-extrabold tracking-tight">
+          Hi, I&apos;m Ryo.<br />
+          <span className="grad">This is my web shop.</span>
         </h1>
-        <p className="text-mute mx-auto max-w-[46ch] text-lg leading-relaxed">Spin through our newest picks, then walk into a real 3D mart and take products off the wall yourself.</p>
-        <div className="my-7 flex flex-wrap justify-center gap-3">
-          <a className="btn" href="#shop">Enter the 3D mart</a>
-          <SpinButton />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="glass rounded-[22px] p-6">
+            <h2 className="mb-2 text-lg font-bold">About me</h2>
+            <p className="text-mute leading-relaxed">
+              I&apos;m a web developer who builds websites with React, Next.js and Tailwind CSS, and ships them with
+              Git, GitHub, Vercel and Netlify. I like making interfaces that feel fun to use, not just functional.
+            </p>
+          </div>
+
+          <div className="glass rounded-[22px] p-6">
+            <h2 className="mb-2 text-lg font-bold">About {SITE.name}</h2>
+            <p className="text-mute leading-relaxed">
+              {SITE.name} is a prototype 3D online store with dummy products, built as a showcase of my work. Instead
+              of a plain product grid, you can walk through a 3D mart, open any product from its frame, and check
+              out through the cart.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {[[String(products.length), "Featured picks"], ["3D", "Walk-in store"], ["4.8★", "Average rating"]].map(([b, s]) => (
-            <div key={s} className="glass rounded-[20px] px-5 py-3.5 text-left"><b className="block text-[22px]">{b}</b><small className="text-mute">{s}</small></div>
-          ))}
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a className="btn" href="#shop">Enter the 3D mart</a>
+          <Link className="btn btn-o" href={SITE.shopUrl}>Browse all products</Link>
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ export default function CartDrawer() {
   const finish = () => { setStep(0); setCartOpen(false); };
 
   return (
-    <aside className={`glass fixed top-0 right-0 bottom-0 z-[90] flex w-[min(420px,100%)] flex-col gap-3.5 rounded-l-[28px] rounded-r-none p-5.5 transition-transform duration-[400ms] ${cartOpen ? "translate-x-0" : "translate-x-[110%]"}`} aria-label="Cart" aria-hidden={!cartOpen}>
+    <aside className={`glass fixed backdrop-blur-2xl top-0 right-0 bottom-0 z-[90] flex w-[min(420px,100%)] flex-col gap-3.5 rounded-l-[28px] rounded-r-none p-5.5 transition-transform duration-[400ms] ${cartOpen ? "translate-x-0" : "translate-x-[110%]"}`} aria-label="Cart" aria-hidden={!cartOpen}>
       <div className="flex items-center justify-between">
         <h3 className="text-[22px] font-bold">Your cart</h3>
         <button className="h-[38px] w-[38px] rounded-full border border-white/80 bg-white/80" onClick={() => setCartOpen(false)} aria-label="Close cart">✕</button>

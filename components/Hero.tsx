@@ -40,7 +40,7 @@ export default function Hero() {
         </div>
         <div className="hero-info glass">
           <div><small className="font-semibold transition-colors" style={{ color: p.color }}>{p.category}</small><h3 className="mt-0.5  w-[10ch] truncate text-lg font-bold">{p.name}</h3></div>
-          <span className="text-[22px] font-extrabold">${p.price}</span>
+          {/* <span className="text-[22px] font-extrabold">${p.price}</span> */}
           <button className="btn btn-g" onClick={() => open(p)}>Quick view</button>
         </div>
       </div>

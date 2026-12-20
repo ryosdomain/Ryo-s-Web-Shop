@@ -60,3 +60,11 @@ input[type="range"] { accent-color: #ff3d9a; }
 .hero-info { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(500px, 100%); padding: 14px 16px 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-radius: 28px; border-color: color-mix(in srgb, var(--acc) 50%, #fff); transition: border-color .5s; }
 @media (max-width: 560px) { .hero-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+html {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+section {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
