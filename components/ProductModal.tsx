@@ -29,7 +29,7 @@ function Card({ p }: { p: Product }) {
             <button className="h-[34px] w-[34px] rounded-full bg-white text-lg" onClick={() => setQ(Math.min(stock, q + 1))} aria-label="More">+</button>
           </div>
           <button className="btn" onClick={go}>Add to cart</button>
-          <button className="btn btn-g" onClick={go}>Buy now</button>
+          <button className="btn btn-g" >Buy now</button>
         </div>
       </div>
     </div>
