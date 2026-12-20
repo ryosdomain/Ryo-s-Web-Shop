@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StoreProvider } from "@/components/StoreContext";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import ProductModal from "@/components/ProductModal";
+import CartDrawer from "@/components/CartDrawer";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -19,7 +23,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <div className="blob b1" /><div className="blob b2" /><div className="blob b3" />
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          <Header />
+          {children}
+          <Footer />
+          <ProductModal />
+          <CartDrawer />
+        </StoreProvider>
       </body>
     </html>
   );

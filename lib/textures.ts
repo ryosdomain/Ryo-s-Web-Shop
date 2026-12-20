@@ -1,6 +1,23 @@
 import * as THREE from "three";
 import type { Product } from "@/data/products";
 
+/** Soft radial glow (white, tinted per product by the material colour). */
+/** Soft rectangular glow (white, tinted per product by the material colour). */
+export function haloTexture() {
+  return canvasTex(256, 288, (x, w, h) => {
+    const rw = 140, rh = 172; // roughly the frame's proportions
+    x.shadowColor = "rgba(255,255,255,1)";
+    x.shadowBlur = 40;        // glow softness
+    x.shadowOffsetX = 2000;   // draw only the shadow, not the rectangle itself
+    x.fillStyle = "#fff";
+    for (let i = 0; i < 2; i++) { // twice for a stronger glow
+      x.beginPath();
+      x.roundRect((w - rw) / 2 - 2000, (h - rh) / 2, rw, rh, 14);
+      x.fill();
+    }
+  });
+}
+
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 type Draw = (x: CanvasRenderingContext2D, w: number, h: number) => void;
 
@@ -132,15 +149,54 @@ export function glowTexture() {
   });
 }
 
+const SIGN_TEXT = "#ffffff"; // text colour (single colour)
+const SIGN_NEON = "#ff3d9a"; // neon stroke colour
+
 export function signTexture(name: string) {
   return canvasTex(1024, 160, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, "#ff3d9a"); g.addColorStop(0.5, "#7c5cff"); g.addColorStop(1, "#12d68a");
-    x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(0, 0, w, h);
-    x.fillStyle = g;
-    x.font = "800 96px Sora,sans-serif";
-    x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(name.toUpperCase(), w / 2, h / 2 + 4);
+    const text = name.toUpperCase();
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.lineJoin = "round";
+
+    // shrink long names so they always fit
+    let size = 96;
+    x.font = `800 ${size}px Sora,sans-serif`;
+    while (x.measureText(text).width > w - 90 && size > 40) {
+      size -= 4;
+      x.font = `800 ${size}px Sora,sans-serif`;
+    }
+
+    // dark backing so the neon pops
+    x.fillStyle = "rgba(20,16,40,.85)";
+    x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 28); x.fill();
+
+    const cx = w / 2, cy = h / 2 + 4;
+    x.strokeStyle = SIGN_NEON;
+    x.shadowColor = SIGN_NEON;
+
+    // neon strokes: wide soft glow, tighter glow, crisp outline
+    x.shadowBlur = 34; x.lineWidth = 12; x.strokeText(text, cx, cy);
+    x.shadowBlur = 16; x.lineWidth = 7;  x.strokeText(text, cx, cy);
+    x.shadowBlur = 0;  x.lineWidth = 4;  x.strokeText(text, cx, cy);
+
+    // single-colour text on top
+    x.fillStyle = SIGN_TEXT;
+    x.fillText(text, cx, cy);
+  });
+}
+/** Soft wide rectangular glow for behind the wall sign (tinted by the material colour). */
+export function signGlowTexture() {
+  return canvasTex(512, 128, (x, w, h) => {
+    x.shadowColor = "#fff";
+    x.shadowBlur = 36;
+    x.shadowOffsetX = 2000; // draw only the shadow
+    x.fillStyle = "#fff";
+    for (let i = 0; i < 2; i++) {
+      x.beginPath();
+      x.roundRect(60 - 2000, 30, w - 120, h - 60, 20);
+      x.fill();
+    }
   });
 }
 
@@ -152,10 +208,26 @@ export function productTexture(p: Product) {
     g.addColorStop(0, p.color + "66"); g.addColorStop(1, "#ffffff");
     x.fillStyle = g; x.fillRect(0, 0, 320, 400);
     if (img) {
-      const s = Math.max(320 / img.width, 400 / img.height);
-      x.drawImage(img, (320 - img.width * s) / 2, (400 - img.height * s) / 2, img.width * s, img.height * s);
-      return;
-    }
+  const s = Math.max(320 / img.width, 400 / img.height);
+  x.drawImage(img, (320 - img.width * s) / 2, (400 - img.height * s) / 2, img.width * s, img.height * s);
+
+  // dim + tint the white background (dark product areas are barely affected)
+  x.save();
+  x.globalCompositeOperation = "multiply";
+  x.globalAlpha = 0.10;            // tint strength
+  x.fillStyle = p.color;
+  x.fillRect(0, 0, 320, 400);
+
+  // soft vignette toward the edges
+  x.globalAlpha = 1;
+  const v = x.createRadialGradient(160, 200, 90, 160, 200, 290);
+  v.addColorStop(0, "#ffffff");
+  v.addColorStop(1, "#b9b4cc");    // edge darkness
+  x.fillStyle = v;
+  x.fillRect(0, 0, 320, 400);
+  x.restore();
+  return;
+}
     x.fillStyle = p.color + "33";
     x.beginPath(); x.arc(250, 80, 96, 0, 7); x.fill();
     x.beginPath(); x.arc(60, 340, 70, 0, 7); x.fill();
@@ -171,5 +243,48 @@ export function productTexture(p: Product) {
     img.onload = () => { paint((t.image as HTMLCanvasElement).getContext("2d")!, img); t.needsUpdate = true; };
     img.src = p.image;
   }
+  return t;
+}
+
+/** Printed cardboard-box look for the shelf boxes (stripes, dots or bands + a white label). */
+export function boxTexture(color: string, variant: number) {
+  return canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = color;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = "rgba(255,255,255,.16)";
+    const v = variant % 3;
+    if (v === 0) for (let i = 0; i < w; i += 36) x.fillRect(i, 0, 14, h);
+    if (v === 1) for (let j = 0; j < h; j += 32) for (let i = 0; i < w; i += 32) { x.beginPath(); x.arc(i + 16, j + 16, 5, 0, 7); x.fill(); }
+    if (v === 2) for (let j = 0; j < h; j += 40) x.fillRect(0, j, w, 14);
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "rgba(255,255,255,.22)");
+    g.addColorStop(1, "rgba(0,0,0,.2)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = "#fff";
+    x.beginPath(); x.roundRect(26, 78, 204, 100, 16); x.fill();
+    x.fillStyle = color;
+    x.beginPath(); x.arc(72, 128, 26, 0, 7); x.fill();
+    x.fillStyle = "#1d1b3a"; x.fillRect(112, 106, 96, 12);
+    x.fillStyle = "rgba(29,27,58,.35)"; x.fillRect(112, 128, 74, 8); x.fillRect(112, 144, 88, 8);
+    x.fillStyle = "rgba(0,0,0,.14)"; x.fillRect(0, 0, w, 7); x.fillRect(0, h - 7, w, 7);
+    x.strokeStyle = "rgba(0,0,0,.18)"; x.lineWidth = 4; x.strokeRect(0, 0, w, h);
+  });
+}
+
+/** Runner rug for the centre aisle. */
+export function rugTexture(aniso: number) {
+  const t = canvasTex(256, 768, (x, w, h) => {
+    x.fillStyle = "#fff5fb";
+    x.fillRect(0, 0, w, h);
+    const cs = ["#ff3d9a", "#7c5cff", "#12d68a", "#2ec4ff"];
+    for (let i = 0; i < 4; i++) { x.strokeStyle = cs[i]; x.lineWidth = 8; x.strokeRect(10 + i * 14, 10 + i * 14, w - 20 - i * 28, h - 20 - i * 28); }
+    for (let j = 100; j < h - 90; j += 64) {
+      x.fillStyle = cs[Math.floor(j / 64) % 4];
+      x.beginPath(); x.moveTo(w / 2, j - 22); x.lineTo(w / 2 + 22, j); x.lineTo(w / 2, j + 22); x.lineTo(w / 2 - 22, j); x.closePath(); x.fill();
+    }
+    for (let i = 0; i < 4000; i++) { x.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.25)" : "rgba(60,30,90,.07)"; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  });
+  t.anisotropy = aniso;
   return t;
 }
